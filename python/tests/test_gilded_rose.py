@@ -67,6 +67,17 @@ class BackstagePassTest(unittest.TestCase):
     def test_quality_never_exceeds_50(self):
         self.assertEqual(update_one_day(self.NAME, 5, 49).quality, 50)
 
+class ConjuredItemTest(unittest.TestCase):
+    NAME = "Conjured Mana Cake"
+
+    def test_quality_degrades_twice_as_fast_as_normal(self):
+        self.assertEqual(update_one_day(self.NAME, 3, 6).quality, 4)
+
+    def test_quality_degrades_by_4_after_sell_date(self):
+        self.assertEqual(update_one_day(self.NAME, 0, 10).quality, 6)
+
+    def test_quality_is_never_negative(self):
+        self.assertEqual(update_one_day(self.NAME, 0, 3).quality, 0)
 
 if __name__ == "__main__":
     unittest.main()
