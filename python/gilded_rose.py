@@ -1,5 +1,39 @@
 # -*- coding: utf-8 -*-
 
+# -*- coding: utf-8 -*-
+
+AGED_BRIE = "Aged Brie"
+BACKSTAGE_PASSES = "Backstage passes to a TAFKAL80ETC concert"
+SULFURAS = "Sulfuras, Hand of Ragnaros"
+
+MIN_QUALITY = 0
+MAX_QUALITY = 50
+
+
+def normal_change(item):
+    return -2 if item.sell_in < 0 else -1
+
+
+def aged_brie_change(item):
+    return 2 if item.sell_in < 0 else 1
+
+
+def backstage_change(item):
+    if item.sell_in < 0:
+        return -item.quality  # concert passé : le billet ne vaut plus rien
+    if item.sell_in < 5:
+        return 3
+    if item.sell_in < 10:
+        return 2
+    return 1
+
+
+QUALITY_RULES = {
+    AGED_BRIE: aged_brie_change,
+    BACKSTAGE_PASSES: backstage_change,
+}
+
+
 class GildedRose(object):
 
     def __init__(self, items):
@@ -7,33 +41,15 @@ class GildedRose(object):
 
     def update_quality(self):
         for item in self.items:
-            if item.name != "Aged Brie" and item.name != "Backstage passes to a TAFKAL80ETC concert":
-                if item.quality > 0:
-                    if item.name != "Sulfuras, Hand of Ragnaros":
-                        item.quality = item.quality - 1
-            else:
-                if item.quality < 50:
-                    item.quality = item.quality + 1
-                    if item.name == "Backstage passes to a TAFKAL80ETC concert":
-                        if item.sell_in < 11:
-                            if item.quality < 50:
-                                item.quality = item.quality + 1
-                        if item.sell_in < 6:
-                            if item.quality < 50:
-                                item.quality = item.quality + 1
-            if item.name != "Sulfuras, Hand of Ragnaros":
-                item.sell_in = item.sell_in - 1
-            if item.sell_in < 0:
-                if item.name != "Aged Brie":
-                    if item.name != "Backstage passes to a TAFKAL80ETC concert":
-                        if item.quality > 0:
-                            if item.name != "Sulfuras, Hand of Ragnaros":
-                                item.quality = item.quality - 1
-                    else:
-                        item.quality = item.quality - item.quality
-                else:
-                    if item.quality < 50:
-                        item.quality = item.quality + 1
+            self._update_item(item)
+
+    def _update_item(self, item):
+        if item.name == SULFURAS:
+            return  # objet légendaire : ne change jamais
+        item.sell_in -= 1
+        rule = QUALITY_RULES.get(item.name, normal_change)
+        new_quality = item.quality + rule(item)
+        item.quality = max(MIN_QUALITY, min(MAX_QUALITY, new_quality))
 
 
 class Item:
