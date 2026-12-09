@@ -5,6 +5,7 @@
 AGED_BRIE = "Aged Brie"
 BACKSTAGE_PASSES = "Backstage passes to a TAFKAL80ETC concert"
 SULFURAS = "Sulfuras, Hand of Ragnaros"
+CONJURED = "Conjured Mana Cake"
 
 MIN_QUALITY = 0
 MAX_QUALITY = 50
@@ -27,10 +28,14 @@ def backstage_change(item):
         return 2
     return 1
 
+def conjured_change(item):
+    return 2*normal_change(item)  # se dégrade deux fois plus vite que les objets normaux
+
 
 QUALITY_RULES = {
     AGED_BRIE: aged_brie_change,
     BACKSTAGE_PASSES: backstage_change,
+    CONJURED: conjured_change
 }
 
 
